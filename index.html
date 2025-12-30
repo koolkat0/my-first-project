@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sydney Homelessness Support Services</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+            background: #ffffff;
+            color: #1a1a1a;
+            line-height: 1.6;
+        }
+
+        /* Navigation */
+        nav {
+            background: #ffffff;
+            border-bottom: 1px solid #e5e5e5;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .nav-logo {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a1a;
+            letter-spacing: -0.5px;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #1a1a1a;
+            padding: 8px;
+        }
+
+        .menu-toggle:focus {
+            outline: 2px solid #0066cc;
+            outline-offset: 2px;
+        }
+
+        /* Sidebar Menu */
+        .sidebar {
+            position: fixed;
+            left: -280px;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: #f8f9fa;
+            border-right: 1px solid #e5e5e5;
+            padding: 80px 0 20px 0;
+            transition: left 0.3s ease;
+            z-index: 999;
+            overflow-y: auto;
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #1a1a1a;
+            padding: 8px;
+        }
+
+        .sidebar-close:focus {
+            outline: 2px solid #0066cc;
+            outline-offset: 2px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .sidebar-menu button {
+            width: 100%;
+            background: none;
+            border: none;
+            padding: 16px 20px;
+            text-align: left;
+            font-size: 15px;
+            font-weight: 500;
+            color: #1a1a1a;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .sidebar-menu button:hover,
+        .sidebar-menu button:focus {
+            background: #e8eef5;
+            outline: none;
+        }
+
+        .sidebar-menu button.active {
+            background: #e8eef5;
+            color: #0066cc;
+            font-weight: 600;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 998;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 0;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            padding: 60px 20px;
+            text-align: center;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .hero h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 24px;
+            line-height: 1.2;
+        }
+
+        .hero-mission {
+            max-width: 700px;
+            margin: 0 auto;
+            font-size: 16px;
+            color: #4a4a4a;
+            line-height: 1.8;
+            font-weight: 400;
+        }
+
+        /* Search & Filters */
+        .search-section {
+            background: #ffffff;
+            padding: 40px 20px;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 16px;
+            border: 2px solid #d0d0d0;
+            border-radius: 8px;
+            transition: border-color 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #0066cc;
+            box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+        }
+
+        .search-input::placeholder {
+            color: #999;
+        }
+
+        /* Services Grid */
+        .services-section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .service-card {
+            background: #ffffff;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            padding: 28px;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .service-card.active {
+            display: block;
+        }
+
+        .service-card:hover {
+            border-color: #0066cc;
+            box-shadow: 0 8px 24px rgba(0, 102, 204, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .service-category {
+            display: inline-block;
+            background: #e8eef5;
+            color: #0066cc;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .service-card h3 {
+            color: #1a1a1a;
+            margin-bottom: 12px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .service-card p {
+            color: #4a4a4a;
+            line-height: 1.7;
+            margin-bottom: 16px;
+            font-size: 15px;
+        }
+
+        .service-info {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .service-info strong {
+            color: #1a1a1a;
+            min-width: 60px;
+        }
+
+        .service-link {
+            display: inline-block;
+            margin-top: 16px;
+            padding: 12px 20px;
+            background: #0066cc;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: background 0.2s;
+            border: 2px solid #0066cc;
+        }
+
+        .service-link:hover,
+        .service-link:focus {
+            background: #0052a3;
+            border-color: #0052a3;
+            outline: none;
+        }
+
+        .no-results {
+            text-align: center;
+            color: #4a4a4a;
+            font-size: 16px;
+            padding: 60px 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+
+            .hero {
+                padding: 40px 20px;
+            }
+
+            .hero h1 {
+                font-size: 24px;
+                margin-bottom: 16px;
+            }
+
+            .hero-mission {
+                font-size: 15px;
+            }
+
+            .search-section {
+                padding: 24px 20px;
+            }
+
+            .services-section {
+                padding: 24px 20px;
+            }
+
+            .services-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .service-card {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 20px;
+            }
+
+            .hero-mission {
+                font-size: 14px;
+            }
+
+            .service-card h3 {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-logo">Support Services</div>
+        <button class="menu-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    </nav>
+
+    <!-- Sidebar Menu -->
+    <div class="sidebar" id="sidebar">
+        <button class="sidebar-close" aria-label="Close menu">✕</button>
+        <ul class="sidebar-menu">
+            <li>
+                <button class="category-filter" data-value="healthcare">
+                    Healthcare
+                </button>
+            </li>
+            <li>
+                <button class="category-filter" data-value="medical">
+                    Medical & Emergency
+                </button>
+            </li>
+            <li>
+                <button class="category-filter" data-value="housing">
+                    Temporary Housing & Shelter
+                </button>
+            </li>
+            <li>
+                <button class="category-filter" data-value="food">
+                    Food & Water Services
+                </button>
+            </li>
+        </ul>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Hero Section -->
+        <section class="hero">
+            <h1>Sydney Support Services</h1>
+            <p class="hero-mission">We aim to connect those experiencing homelessness with the right resources in the right areas of Metropolitan Sydney. Our mission is to raise awareness of available resources across the city and connect those in need.</p>
+        </section>
+
+        <!-- Search Section -->
+        <section class="search-section">
+            <div class="search-container">
+                <input 
+                    type="text" 
+                    id="location-search" 
+                    class="search-input" 
+                    placeholder="Search by area (e.g., Parramatta, Penrith, Inner West)"
+                    aria-label="Search services by area"
+                >
+            </div>
+        </section>
+
+        <!-- Services Grid -->
+        <section class="services-section">
+            <div class="services-grid" id="servicesGrid"></div>
+            <div class="no-results" id="noResults" style="display: none;">
+                No services found matching your search. Try adjusting your area or browse all services.
+            </div>
+        </section>
+    </div>""
+
+    <script>
+        const services = [
+            {
+                name: "Sydney City Mission",
+                category: "healthcare",
+                area: "Sydney CBD",
+                description: "Comprehensive health services including GP clinics, mental health support, and dental care.",
+                phone: "1800 024 413",
+                website: "www.sydneycitymission.org.au"
+            },
+            {
+                name: "St Vincent de Paul Society",
+                category: "housing",
+                area: "Multiple Locations",
+                description: "Emergency accommodation and transitional housing programs across Sydney.",
+                phone: "1800 628 463",
+                website: "www.vinnies.org.au"
+            },
+            {
+                name: "Salvation Army",
+                category: "food",
+                area: "Parramatta, Penrith, Campbelltown",
+                description: "Daily meal services, food hampers, and emergency relief assistance.",
+                phone: "13 72 58",
+                website: "www.salvationarmy.org.au"
+            },
+            {
+                name: "Lifeline",
+                category: "medical",
+                area: "24/7 Nationwide",
+                description: "24/7 crisis support and suicide prevention services available by phone.",
+                phone: "13 11 14",
+                website: "www.lifeline.org.au"
+            },
+            {
+                name: "Westside Shelter",
+                category: "housing",
+                area: "Western Sydney",
+                description: "Safe emergency shelter with case management and support services.",
+                phone: "02 9621 5555",
+                website: "www.westsideshelter.org.au"
+            },
+            {
+                name: "Inner West Community Health",
+                category: "healthcare",
+                area: "Inner West",
+                description: "Free health clinics, wound care, and health education programs.",
+                phone: "02 9564 8000",
+                website: "www.iwch.org.au"
+            },
+            {
+                name: "Anglicare Emergency Services",
+                category: "medical",
+                area: "Sydney Metro",
+                description: "Emergency medical response and first aid services for vulnerable people.",
+                phone: "1800 809 760",
+                website: "www.anglicare.org.au"
+            },
+            {
+                name: "FoodBank NSW",
+                category: "food",
+                area: "Greater Sydney",
+                description: "Emergency food relief and nutritional support programs.",
+                phone: "02 9211 8000",
+                website: "www.foodbank.org.au"
+            },
+            {
+                name: "Homelessness NSW",
+                category: "housing",
+                area: "Sydney Metro",
+                description: "Transitional housing and long-term accommodation support.",
+                phone: "02 9211 2000",
+                website: "www.homelessnessnsw.org.au"
+            },
+            {
+                name: "Mental Health Crisis Team",
+                category: "medical",
+                area: "24/7 Sydney",
+                description: "Mobile crisis response and mental health emergency support.",
+                phone: "1800 011 511",
+                website: "www.mhcrisis.org.au"
+            }
+        ];
+
+        // Menu Toggle
+        const menuToggle = document.querySelector('.menu-toggle');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+        const sidebarClose = document.querySelector('.sidebar-close');
+        const categoryFilters = document.querySelectorAll('.category-filter');
+        const locationSearch = document.getElementById('location-search');
+        const servicesGrid = document.getElementById('servicesGrid');
+        const noResults = document.getElementById('noResults');
+
+        function toggleMenu() {
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+            menuToggle.setAttribute('aria-expanded', sidebar.classList.contains('active'));
+        }
+
+        function closeMenu() {
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+            menuToggle.setAttribute('aria-expanded', 'false');
+        }
+
+        menuToggle.addEventListener('click', toggleMenu);
+        sidebarClose.addEventListener('click', closeMenu);
+        overlay.addEventListener('click', closeMenu);
+
+        // Category Filter Buttons
+        categoryFilters.forEach(button => {
+            button.addEventListener('click', function() {
+                this.classList.toggle('active');
+                renderServices();
+            });
+        });
+
+        // Location Search
+        locationSearch.addEventListener('input', renderServices);
+
+        function renderServices() {
+            const selectedCategories = Array.from(categoryFilters)
+                .filter(btn => btn.classList.contains('active'))
+                .map(btn => btn.dataset.value);
+            
+            const searchTerm = locationSearch.value.toLowerCase();
+
+            const filtered = services.filter(service => {
+                const categoryMatch = selectedCategories.length === 0 || selectedCategories.includes(service.category);
+                const locationMatch = service.area.toLowerCase().includes(searchTerm);
+                return categoryMatch && locationMatch;
+            });
+
+            servicesGrid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                noResults.style.display = 'block';
+                return;
+            }
+
+            noResults.style.display = 'none';
+
+            filtered.forEach(service => {
+                const card = document.createElement('div');
+                card.className = 'service-card active';
+                const categoryLabel = service.category
+                    .replace(/([A-Z])/g, ' $1')
+                    .replace(/^./, str => str.toUpperCase())
+                    .trim();
+                
+                card.innerHTML = `
+                    <span class="service-category">${categoryLabel}</span>
+                    <h3>${service.name}</h3>
+                    <p>${service.description}</p>
+                    <div class="service-info">
+                        <strong>Area:</strong>
+                        <span>${service.area}</span>
+                    </div>
+                    <div class="service-info">
+                        <strong>Phone:</strong>
+                        <span>${service.phone}</span>
+                    </div>
+                    <a href="https://${service.website}" target="_blank" rel="noopener noreferrer" class="service-link">Visit Website</a>
+                `;
+                servicesGrid.appendChild(card);
+            });
+        }
+
+        // Initialize - show all services by default
+        categoryFilters.forEach(btn => btn.classList.add('active'));
+        renderServices();
+    </script>
+</body>
+</html>
